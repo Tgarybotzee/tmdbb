@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "name": "cineverse-tmdb-proxy",
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "functions": {
+    "api/**/*.js": {
+      "memory": 256,
+      "maxDuration": 10
+    }
+  },
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin",  "value": "*" },
+        { "key": "Access-Control-Allow-Methods", "value": "GET, OPTIONS" },
+        { "key": "Access-Control-Allow-Headers", "value": "Content-Type" },
+        { "key": "X-Powered-By",                "value": "CineVerse-Proxy" }
+      ]
+    },
+    {
+      "source": "/api/img/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, s-maxage=86400" }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/img/:size/:file",
+      "destination": "/api/img/[:size,:file]"
+    }
+  ]
+}
