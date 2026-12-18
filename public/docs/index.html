@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="Complete API reference for the CineVerse TMDB proxy: data, image, and health endpoints with examples and response formats.">
+  <title>API Reference · CineVerse</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101820;--surface:#192630;--surface2:#22333e;--text:#edf3f5;--muted:#9aabb3;--line:#344751;--accent:#54d6c8;--code:#0b1218;--radius:12px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--accent)}a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.layout{max-width:1200px;margin:auto;display:grid;grid-template-columns:240px minmax(0,760px);gap:64px;padding:48px 32px}.sidebar{position:sticky;top:32px;align-self:start}.brand{font-size:14px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin-bottom:28px}.brand strong{display:block;color:var(--text);font-size:22px;letter-spacing:-.04em;text-transform:none}.sidebar nav{display:grid;gap:6px}.sidebar nav a{color:var(--muted);text-decoration:none;padding:7px 10px;border-radius:8px;font-size:14px}.sidebar nav a:hover{background:var(--surface);color:var(--text)}main{min-width:0}.eyebrow{font-size:12px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.14em}h1{font-size:clamp(38px,7vw,58px);line-height:1.04;letter-spacing:-.055em;margin:12px 0 16px}h2{font-size:28px;letter-spacing:-.035em;margin:54px 0 12px;padding-top:18px;border-top:1px solid var(--line)}h3{font-size:18px;margin:28px 0 8px}.lead{font-size:18px;color:var(--muted);max-width:680px}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 34px}.pill{font-size:12px;padding:4px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}.callout{border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--surface);padding:14px 16px;border-radius:var(--radius);margin:20px 0}.callout strong{color:var(--text)}.endpoint{display:flex;align-items:center;gap:12px;margin:18px 0 10px}.method{font:700 12px/1 ui-monospace,SFMono-Regular,monospace;padding:7px 9px;border-radius:6px;background:var(--accent);color:#101820}.path{font:600 15px ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere}.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:16px 0}p,li{color:var(--muted)}ul{padding-left:22px}li{margin:5px 0}code{font:13px ui-monospace,SFMono-Regular,monospace;color:var(--accent);overflow-wrap:anywhere}pre{overflow:auto;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:16px;color:var(--text);font:13px/1.6 ui-monospace,SFMono-Regular,monospace;tab-size:2}pre code{color:inherit}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:14px 0}table{width:100%;border-collapse:collapse;min-width:580px;text-align:left}th,td{padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--text);background:var(--surface);text-transform:uppercase;letter-spacing:.06em}td{font-size:14px;color:var(--muted)}tr:last-child td{border-bottom:0}.small{font-size:13px}.toc-label{margin:20px 10px 6px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:700}footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}@media(max-width:800px){.layout{display:block;padding:28px 20px}.sidebar{position:static;margin-bottom:38px}.sidebar nav{display:flex;overflow-x:auto;white-space:nowrap}.sidebar nav a{flex:0 0 auto}.toc-label{display:none}h2{margin-top:42px}}
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Documentation navigation">
+      <div class="brand"><strong>CineVerse</strong>API reference</div>
+      <div class="toc-label">On this page</div>
+      <nav>
+        <a href="#overview">Overview</a><a href="#auth">Authentication</a><a href="#tmdb">TMDB data</a><a href="#images">Images</a><a href="#health">Health check</a><a href="#errors">Errors</a><a href="#cors">CORS & caching</a><a href="#examples">Client examples</a>
+      </nav>
+    </aside>
+    <main>
+      <section id="overview">
+        <div class="eyebrow">Developer reference</div>
+        <h1>TMDB Proxy API</h1>
+        <p class="lead">A small Vercel serverless proxy for TMDB API v3 data and image requests. It keeps TMDB credentials on the server and serves image bytes through your deployment.</p>
+        <div class="meta"><span class="pill">Base URL: https://&lt;your-deployment&gt;</span><span class="pill">JSON + image responses</span><span class="pill">GET / OPTIONS</span></div>
+        <div class="callout"><strong>Credential safety:</strong> configure <code>TMDB_BEARER</code> or <code>TMDB_API_KEY</code> in Vercel project environment variables. Never put credentials in browser code or publish them in documentation.</div>
+        <p>Replace <code>https://&lt;your-deployment&gt;</code> in examples with your Vercel deployment origin, such as <code>https://your-project.vercel.app</code>. The API forwards supported TMDB paths and query parameters; refer to <a href="https://developer.themoviedb.org/docs">TMDB’s API reference</a> for endpoint-specific fields and object schemas.</p>
+      </section>
+      <section id="auth"><h2>Authentication & configuration</h2>
+        <p>Authentication is server-to-server. The proxy prefers the TMDB v4 bearer token when both environment variables are present, and falls back to the v3 API key if no bearer token is configured.</p>
+        <div class="table-wrap"><table><thead><tr><th>Environment variable</th><th>Purpose</th><th>Required</th></tr></thead><tbody><tr><td><code>TMDB_BEARER</code></td><td>TMDB v4 read-access token sent in the upstream Authorization header.</td><td>Recommended</td></tr><tr><td><code>TMDB_API_KEY</code></td><td>TMDB v3 API key; fallback when no bearer token is set.</td><td>Alternative</td></tr></tbody></table></div>
+        <p>When neither is set, <code>/api/tmdb</code> returns HTTP 500. The health endpoint returns HTTP 200 with <code>status: "warning"</code>. Do not send a TMDB key from the client; requests to this proxy do not require a client-side key.</p>
+      </section>
+      <section id="tmdb"><h2>TMDB data proxy</h2>
+        <div class="endpoint"><span class="method">GET</span><span class="path">/api/tmdb</span></div>
+        <p>Forwards a TMDB API v3 path and query parameters to <code>https://api.themoviedb.org/3</code>. The required <code>path</code> selects the upstream endpoint. All other query parameters are passed through.</p>
+        <h3>Query parameters</h3>
+        <div class="table-wrap"><table><thead><tr><th>Name</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td>Yes</td><td>TMDB API path, without the base URL; for example <code>trending/movie/week</code>, <code>movie/550</code>, or <code>search/movie</code>.</td></tr><tr><td><code>language</code></td><td>No</td><td>TMDB language. Defaults to <code>en-US</code>.</td></tr><tr><td><code>region</code></td><td>No</td><td>TMDB region. Defaults to <code>IN</code>.</td></tr><tr><td>Other query fields</td><td>No</td><td>Passed to TMDB as supplied, e.g. <code>query</code>, <code>page</code>, <code>with_original_language</code>, <code>sort_by</code>, <code>append_to_response</code>.</td></tr></tbody></table></div>
+        <h3>Examples</h3>
+        <pre><code>GET /api/tmdb?path=trending/movie/week
+GET /api/tmdb?path=discover/movie&amp;with_original_language=hi&amp;sort_by=popularity.desc
+GET /api/tmdb?path=movie/550&amp;append_to_response=videos,credits
+GET /api/tmdb?path=search/multi&amp;query=pathaan&amp;page=1</code></pre>
+        <p>Successful requests return HTTP 200 and the upstream TMDB JSON object without a proxy envelope. The shape depends on the selected TMDB endpoint.</p>
+        <h3>Example success response — list endpoint</h3>
+        <pre><code>{
+  "page": 1,
+  "results": [
+    {
+      "id": 550,
+      "title": "Fight Club",
+      "overview": "...",
+      "poster_path": "/...jpg",
+      "release_date": "1999-10-15",
+      "vote_average": 8.4
+    }
+  ],
+  "total_pages": 1,
+  "total_results": 1
+}</code></pre>
+        <p class="small">Illustrative shape only; exact fields and values are returned by TMDB and vary by endpoint.</p>
+      </section>
+      <section id="images"><h2>Image proxy</h2>
+        <div class="endpoint"><span class="method">GET</span><span class="path">/api/img/{size}/{filename}</span></div>
+        <p>Fetches an image from TMDB’s image host and streams the image bytes back. The response content type is copied from TMDB when available, otherwise <code>image/jpeg</code>.</p>
+        <div class="table-wrap"><table><thead><tr><th>Path part</th><th>Description</th></tr></thead><tbody><tr><td><code>size</code></td><td>Must be one of <code>w92</code>, <code>w154</code>, <code>w185</code>, <code>w342</code>, <code>w500</code>, <code>w780</code>, <code>w1280</code>, <code>original</code>, <code>h632</code>, or <code>h500</code>.</td></tr><tr><td><code>filename</code></td><td>TMDB image path, usually the file path returned in a TMDB field such as <code>poster_path</code> or <code>backdrop_path</code>. Include its leading slash if present, e.g. <code>/abc123.jpg</code>.</td></tr></tbody></table></div>
+        <pre><code>&lt;img src="https://&lt;your-deployment&gt;/api/img/w342/abc123.jpg" alt="Movie poster"&gt;
+GET /api/img/w1280/abc123.jpg
+GET /api/img/original/abc123.jpg</code></pre>
+        <p>Success returns HTTP 200 with binary image content. Requests missing the size or filename, using an unsupported size, or containing a rejected path return HTTP 400. If TMDB returns an error, the proxy returns that status and the text <code>Image not found</code>.</p>
+      </section>
+      <section id="health"><h2>Health check</h2>
+        <div class="endpoint"><span class="method">GET</span><span class="path">/api/health</span></div>
+        <p>Reports whether credentials are configured and makes a lightweight TMDB configuration request. The endpoint currently responds with HTTP 200 for all reported states, so inspect the JSON <code>status</code> field rather than relying on HTTP status alone.</p>
+        <h3>Credential missing</h3><pre><code>{
+  "status": "warning",
+  "message": "Proxy is running but TMDB credentials not set.",
+  "fix": "Add TMDB_BEARER to Vercel Environment Variables",
+  "time": "2026-01-01T00:00:00.000Z"
+}</code></pre>
+        <h3>Connected / upstream rejected credentials</h3><pre><code>{
+  "status": "ok",
+  "proxy": "CineVerse TMDB Proxy",
+  "tmdb_status": "connected",
+  "auth_method": "bearer_token",
+  "region": "IN (India)",
+  "time": "2026-01-01T00:00:00.000Z"
+}</code></pre>
+        <p>If the upstream responds with a non-2xx status, <code>status</code> is <code>"degraded"</code> and <code>tmdb_status</code> contains <code>"error &lt;status&gt;"</code>. A network failure returns <code>status: "error"</code> and a <code>detail</code> message.</p>
+      </section>
+      <section id="errors"><h2>Errors & status codes</h2>
+        <div class="table-wrap"><table><thead><tr><th>Endpoint</th><th>HTTP status</th><th>Response</th><th>When</th></tr></thead><tbody><tr><td><code>/api/tmdb</code></td><td>400</td><td><code>{"error":"Missing required parameter: path","example":"/api/tmdb?path=trending/movie/week"}</code></td><td>Missing <code>path</code>.</td></tr><tr><td><code>/api/tmdb</code></td><td>400</td><td><code>{"error":"Invalid path"}</code></td><td>Empty or rejected path (including traversal-like <code>..</code> or a path beginning with <code>http</code>).</td></tr><tr><td><code>/api/tmdb</code></td><td>405</td><td><code>{"error":"Method not allowed"}</code></td><td>Method other than GET or OPTIONS.</td></tr><tr><td><code>/api/tmdb</code></td><td>500</td><td><code>{"error":"Server not configured. Add TMDB_BEARER to Vercel environment variables."}</code></td><td>No TMDB credential configured.</td></tr><tr><td><code>/api/tmdb</code></td><td>TMDB status</td><td><code>{"error":"TMDB returned &lt;status&gt;","tmdb_message":"..."}</code></td><td>TMDB returned a non-success response. <code>tmdb_message</code> contains upstream response text.</td></tr><tr><td><code>/api/tmdb</code></td><td>502</td><td><code>{"error":"Failed to reach TMDB","detail":"..."}</code></td><td>Proxy could not complete the upstream request.</td></tr><tr><td><code>/api/img/…</code></td><td>400</td><td>Plain text</td><td>Missing path parts, unsupported size, or invalid filename.</td></tr><tr><td><code>/api/img/…</code></td><td>405</td><td>Empty body</td><td>Method other than GET or OPTIONS.</td></tr><tr><td><code>/api/img/…</code></td><td>Upstream status</td><td><code>Image not found</code></td><td>TMDB image endpoint returned non-success.</td></tr><tr><td><code>/api/img/…</code></td><td>502</td><td><code>Failed to fetch image</code></td><td>Proxy could not reach TMDB image host.</td></tr></tbody></table></div>
+        <p>For <code>/api/tmdb</code>, OPTIONS requests return HTTP 200 with no response body. Image OPTIONS requests also return HTTP 200 with no body.</p>
+      </section>
+      <section id="cors"><h2>CORS & caching</h2>
+        <ul><li>Both APIs allow GET and OPTIONS. The TMDB route allows the <code>Content-Type</code> and <code>Authorization</code> request headers; the image route allows all origins.</li><li>The TMDB handler currently returns <code>Access-Control-Allow-Origin: *</code> for origins not in its allowlist. This means its current behavior is effectively public cross-origin access; the allowlist is not a strict access-control boundary.</li><li>TMDB data responses advertise <code>s-maxage=60, stale-while-revalidate=300</code>.</li><li>Image responses advertise one-day browser/CDN caching and up to seven days stale-while-revalidate on the upstream fetch path.</li><li>The health endpoint returns <code>Cache-Control: no-cache</code>.</li></ul>
+        <div class="callout"><strong>Access control note:</strong> CORS controls browser access, not authentication or server-to-server authorization. Do not treat the current origin handling as a security barrier.</div>
+      </section>
+      <section id="examples"><h2>Client examples</h2>
+        <h3>JavaScript: fetch TMDB data</h3><pre><code>const base = "https://&lt;your-deployment&gt;";
+const params = new URLSearchParams({
+  path: "search/movie",
+  query: "Dangal",
+  language: "hi-IN"
+});
+
+const response = await fetch(`${base}/api/tmdb?${params}`);
+if (!response.ok) {
+  const error = await response.json();
+  throw new Error(error.error ?? `Request failed: ${response.status}`);
+}
+const data = await response.json();
+console.log(data.results);</code></pre>
+        <h3>JavaScript: display an image</h3><pre><code>const imageUrl = "https://&lt;your-deployment&gt;/api/img/w342/abc123.jpg";</code></pre>
+        <h3>cURL: health check</h3><pre><code>curl -i "https://&lt;your-deployment&gt;/api/health"</code></pre>
+        <p>Keep the deployment URL configurable in frontend code. Never include <code>TMDB_BEARER</code> or <code>TMDB_API_KEY</code> in browser requests.</p>
+      </section>
+      <footer>API behavior documented from the deployed proxy handlers. TMDB endpoint payloads are defined by TMDB and may evolve independently of this proxy.</footer>
+    </main>
+  </div>
+</body>
+</html>

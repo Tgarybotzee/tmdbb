@@ -1,86 +1,65 @@
 # CineVerse TMDB Proxy
 
-A Vercel serverless proxy that sits between your Indian users and TMDB.
-All requests go through Vercel's US servers — **Indian ISPs cannot block it**.
+A Vercel serverless proxy for TMDB API v3 data and image requests.
 
-```
-Indian User  →  your-proxy.vercel.app  →  api.themoviedb.org
-             ↗  (Vercel US server)         (returns data)
-             ←  proxy sends data back ←
-```
+**Full API reference:** [`public/docs/index.html`](public/docs/index.html) (served at `/docs/` after deployment). It documents every route, query parameters, response formats, status codes, examples, CORS, and caching behavior.
 
----
+## Endpoints
 
-## Deploy to Vercel (5 minutes)
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET`, `OPTIONS` | `/api/tmdb?path={tmdb-path}` | Forwards a TMDB API v3 request and its query parameters; returns the upstream JSON response. |
+| `GET`, `OPTIONS` | `/api/img/{size}/{filename}` | Proxies a TMDB image and returns its binary content. |
+| `GET` | `/api/health` | Checks configured credentials and tests TMDB connectivity. Inspect the JSON `status`; HTTP status remains 200 for reported health states. |
 
-### Step 1 — Upload to GitHub
-1. Create a new repo on [github.com](https://github.com)
-2. Upload all these files to it
+Examples:
 
-### Step 2 — Deploy on Vercel
-1. Go to [vercel.com](https://vercel.com) → Sign up free with GitHub
-2. Click **Add New Project** → Import your GitHub repo
-3. Click **Deploy** (no build settings needed)
-
-### Step 3 — Add Environment Variables
-In Vercel → Your Project → **Settings → Environment Variables**, add:
-
-| Name | Value |
-|------|-------|
-| `TMDB_BEARER` | `eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJmZDc5Mzc5Zjc1MDQzNjcwNzRlNjAzMjVjN2VmNWQ4NyIsIm5iZiI6MTc3Mzk1OTE3MS42NDYwMDAxLCJzdWIiOiI2OWJjNzgwMzBmYmM3YzM3MzE0NWYwNzYiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.dJvEOslMWaZySna7SwjpphhUq4uxotxF8zGnNLyXDWQ` |
-| `TMDB_API_KEY` | `fd79379f7504367074e60325c7ef5d87` |
-
-Click **Save** → then **Redeploy**.
-
-### Step 4 — Update CineVerse frontend
-In your `cineverse.html`, change the proxy URL:
-```js
-const PROXY = 'https://YOUR-PROJECT.vercel.app';
+```text
+GET /api/tmdb?path=trending/movie/week
+GET /api/tmdb?path=discover/movie&with_original_language=hi
+GET /api/tmdb?path=movie/550&append_to_response=videos,credits
+GET /api/tmdb?path=search/multi&query=pathaan
+GET /api/img/w342/abc123.jpg
+GET /api/health
 ```
 
----
+TMDB query fields other than `path` are passed through. `language` defaults to `en-US`; `region` defaults to `IN`. Image sizes supported by the handler are `w92`, `w154`, `w185`, `w342`, `w500`, `w780`, `w1280`, `original`, `h632`, and `h500`.
 
-## API Usage
+## Configuration
 
-### TMDB Data
-```
-GET https://your-proxy.vercel.app/api/tmdb?path=trending/movie/week
-GET https://your-proxy.vercel.app/api/tmdb?path=discover/movie&with_original_language=hi
-GET https://your-proxy.vercel.app/api/tmdb?path=movie/550&append_to_response=videos,credits
-GET https://your-proxy.vercel.app/api/tmdb?path=search/multi&query=pathaan
-```
+Set one of these in Vercel Project Settings → Environment Variables:
 
-### Images (no more ISP block!)
-```
-https://your-proxy.vercel.app/api/img/w342/poster.jpg
-https://your-proxy.vercel.app/api/img/w1280/backdrop.jpg
-```
+- `TMDB_BEARER` — preferred TMDB v4 read-access bearer token.
+- `TMDB_API_KEY` — fallback TMDB v3 API key, used only when no bearer token is configured.
 
-### Health Check
-```
-GET https://your-proxy.vercel.app/api/health
-```
+Do not commit real credentials or expose them in browser code. Redeploy after changing Vercel environment variables.
 
----
+**Credential rotation:** a previous version of this README contained credential values. Remove/rotate those credentials in TMDB, update Vercel environment variables, and check repository history/access as appropriate. Removing values from the current README does not erase them from Git history.
 
-## File Structure
-```
-tmdb-proxy/
-├── api/
-│   ├── tmdb.js          ← Main TMDB data proxy
-│   ├── health.js        ← Health check
-│   └── img/
-│       └── [...params].js  ← Image proxy
-├── public/
-│   └── index.html       ← Docs landing page
-├── vercel.json          ← Vercel config
-├── package.json
-└── .env.example
+## Deployment
+
+Import this repository into Vercel and deploy with the repository's default settings. Add the environment variable(s) above, then redeploy. The current project includes `vercel.json` with function runtime settings, API response headers, and the image route rewrite.
+
+## Local development
+
+The project exposes a `dev` script using `vercel dev`. Install the project's dependencies, configure local environment variables using a private local env file, then run the dev script. Never commit that env file.
+
+## Source layout
+
+```text
+api/
+  tmdb.js             TMDB data proxy
+  health.js           Credential and upstream health check
+  img/[...params].js  TMDB image proxy
+public/
+  index.html          CineVerse frontend
+  docs/index.html     API documentation
+vercel.json           Vercel routes, headers, and function settings
 ```
 
----
+## Important behavior
 
-## Rate Limits
-- TMDB free tier: 40–50 requests/second — more than enough
-- Vercel free tier: 100GB bandwidth, 1M function invocations/month — free forever for this use case
-- Image cache: 24 hours on Vercel's CDN — images load from CDN after first request
+- The TMDB route forwards the selected path and query parameters to TMDB; it is not a complete replacement for TMDB's endpoint-specific documentation.
+- The proxy currently uses wildcard CORS behavior for origins not matching its configured origin list. CORS is not authentication or authorization.
+- TMDB data responses advertise a short shared-cache lifetime; image responses are cached longer. See the full API reference for details and error response examples.
+- TMDB API terms, quotas, and endpoint schemas are controlled by TMDB. Consult the [TMDB API documentation](https://developer.themoviedb.org/docs).
