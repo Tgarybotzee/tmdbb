@@ -27,8 +27,8 @@ In Vercel → Your Project → **Settings → Environment Variables**, add:
 
 | Name | Value |
 |------|-------|
-| `TMDB_BEARER` | `eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJmZDc5Mzc5Zjc1MDQzNjcwNzRlNjAzMjVjN2VmNWQ4NyIsIm5iZiI6MTc3Mzk1OTE3MS42NDYwMDAxLCJzdWIiOiI2OWJjNzgwMzBmYmM3YzM3MzE0NWYwNzYiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.dJvEOslMWaZySna7SwjpphhUq4uxotxF8zGnNLyXDWQ` |
-| `TMDB_API_KEY` | `fd79379f7504367074e60325c7ef5d87` |
+| `TMDB_BEARER` | Your TMDB v4 read-access token |
+| `TMDB_API_KEY` | Your TMDB v3 API key (fallback; see [API reference](docs/API.md#tmdb-credentials-and-current-fallback-behavior)) |
 
 Click **Save** → then **Redeploy**.
 
@@ -41,6 +41,8 @@ const PROXY = 'https://YOUR-PROJECT.vercel.app';
 ---
 
 ## API Usage
+
+For the complete endpoint reference, request and response behavior, CORS, caching, and configuration caveats, see [docs/API.md](docs/API.md).
 
 ### TMDB Data
 ```
